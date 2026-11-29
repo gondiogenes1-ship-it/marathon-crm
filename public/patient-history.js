@@ -72,7 +72,9 @@ export function createPatientHistory(ctx){
    const body=DailyUI.table(view.rows,['Fecha / hora','Terapia / profesional','Sede','Estado','Cobertura','Importe','Cobrado neto','Saldo exigible','Acción']);
    for(const t of rows){const therapy=el('div');therapy.append(el('strong',t.terapia),el('small',t.profesional));
     const debt=el('span',DailyUI.money(t.debt),Number(t.debt)>0?'ui-debt':'');
-    DailyUI.row(body,[t.fecha+' · '+String(t.hora).slice(0,5),therapy,t.sede,t.estado+(t.attendance_auto?' · Automático':''),coverageLabel(t.coverage),DailyUI.money(t.importe),DailyUI.money(t.paid),debt,button('Ver en agenda',()=>ctx.onAgenda(t))],{id:t.id});
+    const actions=el('div',undefined,'row-actions');actions.append(button('Ver en agenda',()=>ctx.onAgenda(t)));
+    if(t.estado!=='CANCELADO')actions.append(button('Cancelar turno',()=>ctx.onCancelTurn({...t,paciente:[patient.apellido,patient.nombre,patient.segundo_nombre].filter(Boolean).join(' ')})));
+    DailyUI.row(body,[t.fecha+' · '+String(t.hora).slice(0,5),therapy,t.sede,t.estado+(t.attendance_auto?' · Automático':''),coverageLabel(t.coverage),DailyUI.money(t.importe),DailyUI.money(t.paid),debt,actions],{id:t.id});
    }
   }else if(kind==='ortho'){
    const body=DailyUI.table(view.rows,['Fecha / hora','Operación','Producto','Sede','Cantidad','Por devolver','Devolución prevista','Importe','Cobrado neto','Saldo']);
