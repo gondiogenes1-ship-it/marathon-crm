@@ -143,7 +143,7 @@ export function createPatientHistory(ctx){
     fromLabel.append(fromInput);toLabel.append(toInput);filterBox.append(fromLabel,toLabel);
    }
   }
-  for(const [key,label]of [['clinic','Historial clínico'],['ortho','Historial de ortopedia'],['bonus','Bonos iniciales'],['advance',isSaldo()?'Anticipos históricos':'Anticipos'],['cash','Movimientos de caja']]){tabs[key]=button(label,()=>{if(locked())return;kind=key;page=0;pages=[null];next=null;filters={};renderFilters();load();});controls.append(tabs[key]);}
+  for(const [key,label]of [['clinic','Historial clínico'],['cash','Movimientos de caja'],['ortho','Historial de ortopedia'],['bonus','Bonos iniciales'],['advance',isSaldo()?'Anticipos históricos':'Anticipos']]){tabs[key]=button(label,()=>{if(locked())return;kind=key;page=0;pages=[null];next=null;filters={};renderFilters();load();});controls.append(tabs[key]);}
   const refresh=button('Actualizar historial',()=>{if(locked())return;page=0;pages=[null];load();});controls.append(refresh);target.append(el('h3','Cuenta e historial'),controls,filterBox);
   renderFilters();
   const error=el('p');error.setAttribute('role','alert');const info=el('p',undefined,'subtitle'),rows=el('div'),pager=el('div',undefined,'pager'),pageLabel=el('span','Página 1');
