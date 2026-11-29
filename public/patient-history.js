@@ -67,7 +67,7 @@ export function createPatientHistory(ctx){
  }
  function renderRows(rows){
   view.rows.replaceChildren();
-  if(!rows.length){const withFilter=Object.keys(filters).length>0;view.rows.append(el('p',(kind==='clinic'?'No hay turnos registrados para este paciente.':kind==='advance'?'No hay anticipos registrados para este paciente.':kind==='bonus'?'No hay bonos registrados para este paciente.':'No hay operaciones de ortopedia registradas para este paciente.').replace('.',withFilter?' con ese filtro.':'.')));return;}
+  if(!rows.length){const withFilter=Object.keys(filters).length>0;view.rows.append(el('p',(kind==='clinic'?'No hay turnos registrados para este paciente.':kind==='advance'?'No hay anticipos registrados para este paciente.':kind==='bonus'?'No hay bonos registrados para este paciente.':kind==='cash'?'No hay movimientos de caja registrados para este paciente.':'No hay operaciones de ortopedia registradas para este paciente.').replace('.',withFilter?' con ese filtro.':'.')));return;}
   if(kind==='clinic'){
    const body=DailyUI.table(view.rows,['Fecha / hora','Terapia / profesional','Sede','Estado','Cobertura','Importe','Cobrado neto','Saldo exigible','Acción']);
    for(const t of rows){const therapy=el('div');therapy.append(el('strong',t.terapia),el('small',t.profesional));
@@ -84,6 +84,12 @@ export function createPatientHistory(ctx){
    for(const a of rows){const actions=el('div',undefined,'row-actions');actions.append(button('Historial del anticipo',()=>ctx.onAdvance('history',a.id)));if(!isSaldo()&&Number(a.available)>0)actions.append(button('Reintegrar disponible',()=>ctx.onAdvance('refund',a.id)));DailyUI.row(body,[a.fecha+' · '+String(a.hora).slice(0,5),a.sede+' · '+a.terapia+' · '+a.profesional,DailyUI.money(a.importe),DailyUI.money(a.available),actions],{id:a.id});}
 
 
+  }else if(kind==='cash'){
+   const body=DailyUI.table(view.rows,['Fecha / hora','Origen · Tipo','Categoría / asociado','Medio','Importe','Estado']);
+   for(const m of rows){const cat=el('div');cat.append(el('strong',m.category_label||'—'),el('small',m.associated||'Sin asociación'));
+    const amount=el('span',DailyUI.money(m.monto),['EGRESO','REINTEGRO'].includes(m.tipo)?'ui-debt':'');
+    const estado=m.compensacion_de?'Contrasiento':(m.reversed?'Anulado (con contrasiento)':'—');
+    DailyUI.row(body,[m.fecha+' · '+String(m.hora).slice(0,5),m.origen+' · '+m.tipo,cat,m.medio,amount,estado],{id:m.id});}
   }else{
    view.rows.append(el('p',isSaldo()?'Los pagos del bono se registran con el formulario único. Anular un bono libera su pago al saldo sin devolver dinero de Caja.':'Cancelar o reprogramar turnos no anula el bono. Los bonos se cobran por separado de las sesiones.','subtitle'));
    const body=DailyUI.table(view.rows,['Registro / primera sesión','Terapia / sede','Estado','Bono único','Cobrado neto','Saldo','Acciones']);
@@ -96,7 +102,7 @@ export function createPatientHistory(ctx){
    const data=await ctx.getApi().rpc('marathon_patient_history',{p_dni:patient.dni,p_kind:kind,p_after:pages[page],p_limit:25,p_filters:filters});
    if(token!==generation||!target.isConnected)return;
    next=data.next;renderSummary(data.summary);renderRows(data.rows);
-   const withFilter=Object.keys(filters).length>0,noun=kind==='clinic'?'turnos':kind==='ortho'?'operaciones':kind==='bonus'?'bonos':'anticipos',total=data.total??data.rows.length;
+   const withFilter=Object.keys(filters).length>0,noun=kind==='clinic'?'turnos':kind==='ortho'?'operaciones':kind==='bonus'?'bonos':kind==='cash'?'movimientos':'anticipos',total=data.total??data.rows.length;
    v.info.textContent=total+' '+noun+(withFilter?' con este filtro':' en total')+' · '+data.rows.length+' en esta página. Los saldos incluyen todo el historial. Ausentes y cancelados no generan deuda clínica.';
    v.page.textContent='Página '+(page+1);
   }catch(e){if(token===generation&&target.isConnected){next=null;v.rows.replaceChildren();v.error.textContent='No se pudo cargar el historial. '+e.message;}}
@@ -129,8 +135,15 @@ export function createPatientHistory(ctx){
    if(kind==='bonus')addSelect('Estado',[['','Todos los estados'],['ACTIVO','Activo'],['ANULADO','Anulado']],'estado');
    if(kind==='ortho')addSelect('Tipo',[['','Todos los tipos'],['VENTA','Venta'],['ALQUILER','Alquiler'],['COMPRA','Compra'],['AJUSTE_POSITIVO','Ajuste positivo'],['AJUSTE_NEGATIVO','Ajuste negativo'],['DEVOLUCION','Devolución']],'tipo');
    if(kind==='clinic'||kind==='bonus'||kind==='advance')addSelect('Terapia',[['','Todas las terapias'],...therapies.map(t=>[t.id,t.label])],'therapy');
+   if(kind==='cash'){
+    const fromLabel=el('label','Desde'),fromInput=el('input');fromInput.type='date';fromInput.value=filters.from||'';
+    const toLabel=el('label','Hasta'),toInput=el('input');toInput.type='date';toInput.value=filters.to||'';
+    const apply=()=>{if(fromInput.value)filters.from=fromInput.value;else delete filters.from;if(toInput.value)filters.to=toInput.value;else delete filters.to;onChange();};
+    fromInput.addEventListener('change',apply);toInput.addEventListener('change',apply);
+    fromLabel.append(fromInput);toLabel.append(toInput);filterBox.append(fromLabel,toLabel);
+   }
   }
-  for(const [key,label]of [['clinic','Historial clínico'],['ortho','Historial de ortopedia'],['bonus','Bonos iniciales'],['advance',isSaldo()?'Anticipos históricos':'Anticipos']]){tabs[key]=button(label,()=>{if(locked())return;kind=key;page=0;pages=[null];next=null;filters={};renderFilters();load();});controls.append(tabs[key]);}
+  for(const [key,label]of [['clinic','Historial clínico'],['ortho','Historial de ortopedia'],['bonus','Bonos iniciales'],['advance',isSaldo()?'Anticipos históricos':'Anticipos'],['cash','Movimientos de caja']]){tabs[key]=button(label,()=>{if(locked())return;kind=key;page=0;pages=[null];next=null;filters={};renderFilters();load();});controls.append(tabs[key]);}
   const refresh=button('Actualizar historial',()=>{if(locked())return;page=0;pages=[null];load();});controls.append(refresh);target.append(el('h3','Cuenta e historial'),controls,filterBox);
   renderFilters();
   const error=el('p');error.setAttribute('role','alert');const info=el('p',undefined,'subtitle'),rows=el('div'),pager=el('div',undefined,'pager'),pageLabel=el('span','Página 1');
