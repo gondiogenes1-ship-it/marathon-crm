@@ -13,7 +13,7 @@ export function createPatientHistory(ctx){
   const today=DailyUI.today(),years=Number(today.slice(0,4))-Number(birth.slice(0,4))-(today.slice(5)<birth.slice(5)?1:0);
   return years>=0&&years<130?years+' años · '+birth.split('-').reverse().join('/'):birth;
  }
- function sync(){if(!view)return;view.previous.disabled=locked()||page===0;view.next.disabled=locked()||!next;view.refresh.disabled=locked();for(const [key,b]of Object.entries(view.tabs)){b.disabled=locked();b.setAttribute('aria-pressed',String(kind===key));}view.filterBox.querySelectorAll('select').forEach(s=>s.disabled=locked());}
+ function sync(){if(!view)return;view.previous.disabled=locked()||page===0;view.next.disabled=locked()||!next;view.refresh.disabled=locked();for(const [key,b]of Object.entries(view.tabs)){b.disabled=locked();b.setAttribute('aria-pressed',String(kind===key));}view.filterBox.querySelectorAll('select,input').forEach(s=>s.disabled=locked());}
  function fichaFields(p){
   const insurances=patientCoverages(p).map(c=>(ctx.getCatalog().find(o=>o.id===c.obra_social_id)?.name||c.obra_social_id)+(c.afiliado?' · N.º '+c.afiliado:''));
   return [['Obras sociales / afiliados',insurances.join(' / ')||'Sin obra social'],['Médico de cabecera',p.medico],['Teléfono',p.telefono],['Correo',p.email],['Domicilio',[p.domicilio,p.localidad,p.provincia].filter(Boolean).join(', ')],['Observaciones',p.observaciones]];
