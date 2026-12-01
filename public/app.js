@@ -19,6 +19,7 @@ import {createOperations} from './operations.js?v=20261118-contrasiento-secretar
 import {createOrtho} from './ortho.js?v=20261113-sin-traslado-secretaria';
 import {createModalUI} from './modal-ui.js?v=20261027-0128';
 const $=s=>document.querySelector(s);
+document.addEventListener('wheel',e=>{if(e.target instanceof HTMLInputElement&&e.target.type==='number'&&document.activeElement===e.target)e.preventDefault();},{passive:false});
 let saldoActive=false;
 let api=null,user=null,catalog=[],query='',pages=[null],page=0,next=null,selected=null,pending=null,busy=false,searchGeneration=0,detailGeneration=0,patientsLoaded=false;
 (function initPasswordRecovery(){
