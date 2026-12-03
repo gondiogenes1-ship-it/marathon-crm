@@ -18,7 +18,7 @@ export function createAgendaPatientEditor(ctx){
   const fields=[['dni','DNI','text'],['nombre','Nombre','text'],['segundo_nombre','Segundo nombre','text'],['apellido','Apellido','text'],['nacimiento','Fecha de nacimiento','date'],['sexo','Sexo','select'],['telefono','Teléfono','tel'],['email','Correo','email'],['domicilio','Domicilio','text'],['localidad','Localidad','text'],['provincia','Provincia','text'],['medico','Médico de cabecera','text'],['observaciones','Observaciones','textarea']];
   for(const [key,label,type]of fields){
    if(key==='telefono'){appendPatientPhone(grid,p,fieldPrefix);continue;}
-   const box=el('label',label+(['dni','nombre','apellido'].includes(key)?' *':'')),input=el(type==='textarea'?'textarea':type==='select'?'select':'input');input.name=key;input.id=fieldPrefix+'-'+key;
+   const box=el('label',label+(['dni','nombre','apellido'].includes(key)?' *':'')),input=el(type==='textarea'?'textarea':type==='select'?'select':'input');input.name=key;input.id=fieldPrefix+'-'+key;input.autocomplete='off';
    if(input.tagName==='INPUT')input.type=type;input.required=['dni','nombre','apellido'].includes(key);
    if(type==='select')for(const text of ['','Masculino','Femenino','Otro']){const o=el('option',text||'Sin especificar');o.value=text;input.append(o);}
    else input.maxLength=type==='textarea'?10000:key==='email'?254:500;

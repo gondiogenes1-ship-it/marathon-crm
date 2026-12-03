@@ -25,7 +25,7 @@ export function createMasters(ctx){
  }
  async function load(id){options=await rpc('marathon_master_options');const r=await rpc('marathon_master_get',{p_entity:entity,p_id:id});render(r);ctx.message('');}
  function field(form,key,title,value='',type='text',required=false,max=100){
-  const label=el('label',title);const input=el(type==='textarea'?'textarea':'input');input.name=key;input.id='m-'+key;
+  const label=el('label',title);const input=el(type==='textarea'?'textarea':'input');input.name=key;input.id='m-'+key;input.autocomplete='off';
   if(type!=='textarea')input.type=type;input.value=value??'';input.required=required;if(type==='text'||type==='textarea')input.maxLength=max;
   label.append(input);form.append(label);return input;
  }
