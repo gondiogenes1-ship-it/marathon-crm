@@ -11,7 +11,7 @@ export function createAgenda(ctx){
  const $=s=>document.querySelector(s);
  let options={sedes:[],therapies:[],professionals:[]},pages=[null],page=0,next=null,pending=null,patient=null,chosen=null,waitContext=null;
  let filter={fecha:'',sede:'',prof:'',therapy:'',view:'day'},prefsLoaded=false,autoTimer=null,autoTries=0,collectOffer=null,continuityOffer=null,slotTimer=null,slotTries=0,slotKey='';
- let cancelOffer=null,exportReady=false,bulkPending=null,bulkDialog=null;
+ let cancelOffer=null,exportReady=false,bulkPending=null,bulkDialog=null,bulkPresentInfos=null;
  let datesPreview=null,selectedDates=new Set(),selectedDays=new Set(),datesKey='',datesGeneration=0,datesLoading=false,lastReceipt=null,pendingReceipt=null;
  let recurring=null,bookingEdit=null,bookingSeed=null;
  let insuranceCatalog=[],coverageControl=null,coverageReady=false,coverageGeneration=0,reviewGeneration=0,reviewLoading=false;
@@ -181,7 +181,9 @@ export function createAgenda(ctx){
   bulkDialog.replaceChildren();const heading=el('h2',kind==='recover'?'Revisar recuperaciones':kind==='cancel'?'Revisar cancelaciones':'Revisar presentes');bulkDialog.append(heading,el('p','Se modificarán '+review.rows.length+' turnos. Comprobá los datos antes de confirmar.'));
   const list=el('ul');for(const r of review.rows){let line=r.paciente+' · DNI '+r.dni+' · '+r.fecha+' '+r.hora+' · '+r.estado;if(kind==='recover')line+=' → '+r.proposed_fecha+' '+r.proposed_hora+' · '+(r.pattern_inferred?'Patrón deducido de la serie':'Patrón guardado')+' · días '+r.pattern.days.join(', ');list.append(el('li',line));}bulkDialog.append(list);
   const controls=el('div',undefined,'form-actions');const confirm=action('Confirmar '+review.rows.length+' turnos',()=>commitBulk(),'b');confirm.id='bulk-confirm';controls.append(confirm,action('Cerrar revisión',()=>{if(!bulkPending)bulkDialog.close();}));bulkDialog.append(controls);
-  bulkDialog._reviewData={p_request_id:crypto.randomUUID(),p_data:{action:kind,turns:selected,review_token:review.review_token}};bulkDialog.showModal();
+  bulkDialog._reviewData={p_request_id:crypto.randomUUID(),p_data:{action:kind,turns:selected,review_token:review.review_token}};
+  bulkPresentInfos=kind==='present'?[...new Map(rows.map(t=>[t.dni+'|'+t.terapia_id,{dni:t.dni,terapia_id:t.terapia_id,terapia:t.terapia,paciente:t.paciente,sede:t.sede,profesional_id:t.profesional_id}])).values()]:null;
+  bulkDialog.showModal();
  }
  async function commitBulk(){
   if(!bulkDialog?.open||bulkPending||ctx.isBusy())return;
@@ -190,7 +192,7 @@ export function createAgenda(ctx){
  }
  async function sendBulk(){
   if(!bulkPending||ctx.isBusy())return;ctx.setBusy(true);const request=bulkPending;
-  try{const reply=await rpc('marathon_turns_commit',request,true);bulkPending=null;bulkDialog._reviewData=null;bulkDialog.close();try{if(!$('#agenda-screen').hidden)await list();await ctx.onChanged?.();ctx.message(reply.message);}catch{ctx.message('Guardado confirmado. Actualizá la agenda para ver los cambios.',true);}}
+  try{const reply=await rpc('marathon_turns_commit',request,true);bulkPending=null;bulkDialog._reviewData=null;bulkDialog.close();const infos=bulkPresentInfos;bulkPresentInfos=null;try{if(!$('#agenda-screen').hidden)await list();await ctx.onChanged?.();ctx.message(reply.message);await checkContinuity(infos);}catch{ctx.message('Guardado confirmado. Actualizá la agenda para ver los cambios.',true);}}
   catch(e){if(e.uncertain){ctx.message('La respuesta del servidor no llegó. Verificá el mismo guardado antes de continuar.',true);let retry=$('#bulk-retry');if(!retry){retry=action('Verificar guardado',sendBulk);retry.id='bulk-retry';bulkDialog.append(retry);}retry.disabled=false;}else{bulkPending=null;ctx.message(e.message,true);bulkDialog._reviewData=null;$('#bulk-confirm').disabled=true;bulkDialog.append(el('p','Actualizá la lista y revisá nuevamente antes de confirmar.'));}}
   finally{ctx.setBusy(false);}
  }
@@ -472,6 +474,20 @@ export function createAgenda(ctx){
   if(info.profesional_id)$('#a-prof').value=info.profesional_id;
   ctx.sync();ctx.message('Agendá la continuación de '+info.paciente+(info.terapia?' ('+info.terapia+')':'')+'. Elegí fecha, horario y cantidad de sesiones.');
  }
+ async function checkContinuity(infos){
+  if(!infos?.length)return;
+  try{
+   const sc=await rpc('marathon_patient_sessions',{p_pairs:infos.map(i=>({dni:i.dni,therapy_id:i.terapia_id}))});
+   for(const info of infos){
+    const row=sc.find(s=>s.dni===info.dni&&s.therapy_id===info.terapia_id);
+    if(Number(row?.remaining)===0){
+     const note=document.createElement('span');note.style.fontWeight='600';note.textContent=' ⚠️ Última sesión agendada de '+info.paciente+(info.terapia?' en '+info.terapia:'')+'. No tiene más turnos de esta terapia.';
+     const bc=action('Agendar continuación',()=>ctx.work(()=>bookContinuation(info)),'b');bc.dataset.variant='default';
+     $('#feedback').append(note,' ',bc);
+    }
+   }
+  }catch{}
+ }
  async function send(){
   if(!pending||ctx.isBusy())return;ctx.setBusy(true);const request=pending;let confirmedBooking=false;
   try{
@@ -482,7 +498,7 @@ export function createAgenda(ctx){
    const reply=await rpc(request.wait?'marathon_wait_book':'marathon_agenda_command',request.wait?{p_request_id:request.p_request_id,p_data:{wait_id:request.wait.id,version:request.wait.version,booking:request.p_data}}:request,true);pending=null;
    if(request.p_action==='book'){lastReceipt={...pendingReceipt,coverage:reply.coverage??pendingReceipt.coverage,sessions:reply.sessions,bonus:reply.bonus};pendingReceipt=null;confirmedBooking=true;filter.state='';filter.fecha=[...request.p_data.dates].sort()[0];filter.sede=request.p_data.sede;filter.prof=request.p_data.prof;$('#agenda-date').value=filter.fecha;$('#agenda-sede').value=filter.sede;$('#agenda-prof').value=filter.prof;closeBooking(true);}
    if(request.p_action==='coverage')$('#turn-coverage-dialog')?.close();
-   page=0;pages=[null];try{if(!$('#agenda-screen').hidden)await list();await ctx.onChanged?.();ctx.message(reply.message);if(collectOffer&&collectOffer.request===request.p_request_id){const turn=collectOffer.turn,account=await rpc('marathon_turn_account',{p_id:turn});if(account.estado==='PRESENTE'&&Number(account.debt)>0){const b=action('Cobrar ahora',()=>ctx.work(()=>ctx.openMoney(turn)),'b');b.id='collect-now';b.dataset.variant='default';const cancel=action('Cancelar cobro',()=>ctx.work(()=>ctx.openCancelCharge(turn)));cancel.dataset.variant='destructive';$('#feedback').append(' ',b,' ',cancel);}}collectOffer=null;if(continuityOffer&&continuityOffer.request===request.p_request_id){const info=continuityOffer.info;try{const sc=await rpc('marathon_patient_sessions',{p_pairs:[{dni:info.dni,therapy_id:info.terapia_id}]});if(Number(sc?.[0]?.remaining)===0){const note=document.createElement('span');note.style.fontWeight='600';note.textContent=' ⚠️ Última sesión agendada de '+info.paciente+(info.terapia?' en '+info.terapia:'')+'. No tiene más turnos de esta terapia.';const bc=action('Agendar continuación',()=>ctx.work(()=>bookContinuation(info)),'b');bc.id='book-continuation';bc.dataset.variant='default';$('#feedback').append(note,' ',bc);}}catch{}}continuityOffer=null;}catch{ctx.message('Guardado confirmado. Pulsá Actualizar agenda para ver los cambios.',true);}
+   page=0;pages=[null];try{if(!$('#agenda-screen').hidden)await list();await ctx.onChanged?.();ctx.message(reply.message);if(collectOffer&&collectOffer.request===request.p_request_id){const turn=collectOffer.turn,account=await rpc('marathon_turn_account',{p_id:turn});if(account.estado==='PRESENTE'&&Number(account.debt)>0){const b=action('Cobrar ahora',()=>ctx.work(()=>ctx.openMoney(turn)),'b');b.id='collect-now';b.dataset.variant='default';const cancel=action('Cancelar cobro',()=>ctx.work(()=>ctx.openCancelCharge(turn)));cancel.dataset.variant='destructive';$('#feedback').append(' ',b,' ',cancel);}}collectOffer=null;if(continuityOffer&&continuityOffer.request===request.p_request_id)await checkContinuity([continuityOffer.info]);continuityOffer=null;}catch{ctx.message('Guardado confirmado. Pulsá Actualizar agenda para ver los cambios.',true);}
    if(cancelOffer?.request===request.p_request_id){ctx.appendWhatsApp?.($('#feedback'),cancelOffer.turn);cancelOffer=null;}
   }catch(e){
    if(e.uncertain){ctx.message(e.message,true);if(!$('#retry-agenda')){const retry=action('Verificar guardado',send);retry.id='retry-agenda';$('#feedback').append(retry);}}
