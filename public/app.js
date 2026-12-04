@@ -114,7 +114,7 @@ function editPatient(p){patientHistory.reset();
     if(groups[key]){const h=document.createElement('h3');h.className='form-section-heading';h.textContent=groups[key];grid.append(h);}
     if(key==='telefono'){appendPatientPhone(grid,p,'patient');continue;}
     const box=document.createElement('label');box.textContent=label+(['dni','nombre','apellido'].includes(key)?' *':'');
-    const input=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');input.name=key;input.id='p-'+key;
+    const input=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');input.name=key;input.id='p-'+key;input.autocomplete='off';
     if(input.tagName==='INPUT')input.type=type;
     if(['dni','nombre','apellido'].includes(key))input.required=true;
     let dniHint=null;
