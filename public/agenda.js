@@ -107,7 +107,7 @@ export function createAgenda(ctx){
  bookingDialog.addEventListener('cancel',event=>{if(locked())event.preventDefault();});
  bookingDialog.addEventListener('close',()=>{if(!bookingDialog.open)clearBooking();});
  function selectOptions(input,rows,empty){input.replaceChildren();for(const r of [{id:'',label:empty},...rows]){const o=el('option',r.label);o.value=r.id;input.append(o);}}
- function field(parent,key,label,value='',type='text',required=false){const l=el('label',label),input=el(type==='textarea'?'textarea':'input');input.id='a-'+key;input.name=key;if(type!=='textarea')input.type=type;input.value=value;input.required=required;l.append(input);parent.append(l);return input;}
+ function field(parent,key,label,value='',type='text',required=false){const l=el('label',label),input=el(type==='textarea'?'textarea':'input');input.id='a-'+key;input.name=key;input.autocomplete='off';if(type!=='textarea')input.type=type;input.value=value;input.required=required;l.append(input);parent.append(l);return input;}
  function select(parent,key,label,rows,empty){const l=el('label',label),input=el('select');input.id='a-'+key;input.name=key;input.required=true;selectOptions(input,rows,empty);l.append(input);parent.append(l);return input;}
  function sync(){
   availability.sync();patientEditor.sync();seriesUI.sync();
