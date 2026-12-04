@@ -172,7 +172,7 @@ export function createPatientReports(ctx){
   if(!rows.length){box.append(el('p','No hay atenciones con cobertura de obra social para este período y filtros.','pps-empty'));return box;}
   const total=rows.reduce((n,r)=>n+Number(r.attentions||0),0),max=Math.max(1,...rows.map(r=>Number(r.attentions)||0));
   const identified=rows.filter(r=>r.identified).length,unidentified=rows.find(r=>!r.identified);
-  const controls=el('div',undefined,'management-stock-filter'),searchLabel=el('label','Buscar entidad'),search=el('input');search.type='search';search.autocomplete='off';search.placeholder='Nombre de la obra social';searchLabel.append(search);controls.append(searchLabel);box.append(controls);
+  const controls=el('div',undefined,'management-stock-filter'),searchLabel=el('label','Buscar entidad'),search=el('input');search.type='search';search.placeholder='Nombre de la obra social';searchLabel.append(search);controls.append(searchLabel);box.append(controls);
   const result=el('div');box.append(result);
   const redraw=()=>{
    const q=search.value.trim().toLocaleLowerCase('es'),shown=rows.filter(r=>String(r.label).toLocaleLowerCase('es').includes(q));

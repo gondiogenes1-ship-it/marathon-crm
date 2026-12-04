@@ -18,7 +18,7 @@ export function createOperations(ctx){
  const saldoUI=createSaldoUI({...ctx,modal,execute,refresh:refreshMoney,isPending:()=>!!pending});
  const locked=()=>ctx.isBusy()||!!pending||cashPatientPicker.isPending()||saldoUI.isPending();
  function action(text,fn,cls='s',variant){const b=el('button',text,cls);b.type='button';if(variant)b.dataset.variant=variant;b.addEventListener('click',fn);return b;}
- function input(parent,key,label,value='',type='text',required=false){const box=el('label',label),i=el(type==='textarea'?'textarea':'input');i.name=key;i.id='o-'+key;if(type!=='textarea')i.type=type;i.value=value??'';i.required=required;if(type==='text'||type==='textarea')i.maxLength=1000;box.append(i);parent.append(box);return i;}
+ function input(parent,key,label,value='',type='text',required=false){const box=el('label',label),i=el(type==='textarea'?'textarea':'input');i.name=key;i.id='o-'+key;i.autocomplete='off';if(type!=='textarea')i.type=type;i.value=value??'';i.required=required;if(type==='text'||type==='textarea')i.maxLength=1000;box.append(i);parent.append(box);return i;}
  function choices(i,values,blank){i.replaceChildren();for(const r of [...(blank!==undefined?[{id:'',label:blank}]:[]),...values]){const o=el('option',r.label);o.value=r.id;i.append(o);}}
  function select(parent,key,label,values,value='',blank){const box=el('label',label),i=el('select');i.name=key;i.id='o-'+key;choices(i,values,blank);i.value=value;box.append(i);parent.append(box);return i;}
  function show(name){for(const n of ['home','patients','masters','agenda','wait','cash','ortho','catalog','reports','users']){$('#'+n+'-screen').hidden=n!==name;$('#nav-'+n).className=n===name?'b':'';}}

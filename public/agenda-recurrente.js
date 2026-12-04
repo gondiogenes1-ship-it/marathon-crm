@@ -12,7 +12,7 @@ export function createRecurringAgenda(ctx){
  const dayNames=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
  const toMinutes=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
  const button=(text,fn,variant='secondary')=>{const n=el('button',text,variant==='default'?'b':'s');n.type='button';n.dataset.variant=variant;n.addEventListener('click',fn);return n;};
- const field=(parent,label,type='text',value='',required=true)=>{const l=el('label',label),i=el(type==='textarea'?'textarea':'input');if(type!=='textarea')i.type=type;i.value=value;i.required=required;l.append(i);parent.append(l);return i;};
+ const field=(parent,label,type='text',value='',required=true)=>{const l=el('label',label),i=el(type==='textarea'?'textarea':'input');i.autocomplete='off';if(type!=='textarea')i.type=type;i.value=value;i.required=required;l.append(i);parent.append(l);return i;};
  const select=(parent,label,rows,value)=>{const l=el('label',label),i=el('select');for(const [id,text]of rows){const o=el('option',text);o.value=id;i.append(o);}i.value=value;l.append(i);parent.append(l);return i;};
  let view='grid',cache='',generation=0,pending=null,bookingButton=null,bookingRead=null,bookingControls=[],bookingRefresh=()=>{},detach=()=>{},gridData=null,gridLabels=null;
  const tabs=el('div',undefined,'recurring-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Vistas de agenda');
