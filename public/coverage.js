@@ -34,7 +34,7 @@ function select(parent,label,name,rows,value=''){
  const box=el('label',label),s=el('select');s.name=name;s.id=name;
  for(const row of rows){const o=el('option',row.label);o.value=row.id;s.append(o);}s.value=value;box.append(s);parent.append(box);return s;
 }
-function input(parent,label,name,value='',max=120){const box=el('label',label),i=el('input');i.type='text';i.name=name;i.id=name;i.value=value;i.maxLength=max;box.append(i);parent.append(box);return i;}
+function input(parent,label,name,value='',max=120){const box=el('label',label),i=el('input');i.type='text';i.name=name;i.id=name;i.autocomplete='off';i.value=value;i.maxLength=max;box.append(i);parent.append(box);return i;}
 export function appendPatientCoverages(parent,catalog,patient=null,prefix='patient'){
  const section=el('section');section.className='patient-coverages wide';section.dataset.patientCoverages='';
  section.append(el('h3','Obras sociales del paciente'),el('p','Cada obra social conserva su número de afiliado. Particular, ART y Club se eligen al reservar.'));

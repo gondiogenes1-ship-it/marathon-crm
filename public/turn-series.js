@@ -3,7 +3,7 @@ export function createTurnSeriesUI(ctx){
  let dialog=null,current=null,pending=null,generation=0;
  const rpc=(name,args,write=false)=>ctx.getApi().rpc(name,args,write);
  const button=(label,fn,variant='secondary')=>{const b=node('button',label);b.type='button';b.className=variant==='destructive'?'s':'b';b.dataset.variant=variant;b.addEventListener('click',fn);return b;};
- function field(parent,label,type,value){const l=node('label',label),i=node(type==='select'?'select':type==='textarea'?'textarea':'input');if(!['select','textarea'].includes(type))i.type=type;i.value=value||'';l.append(i);parent.append(l);return i;}
+ function field(parent,label,type,value){const l=node('label',label),i=node(type==='select'?'select':type==='textarea'?'textarea':'input');if(!['select','textarea'].includes(type))i.type=type;i.autocomplete='off';i.value=value||'';l.append(i);parent.append(l);return i;}
  function choices(select,rows,value){select.replaceChildren();for(const r of rows){const o=node('option',r.label);o.value=r.id;select.append(o);}select.value=value;}
  function sync(){if(!current)return;const disabled=ctx.isBusy()||!!pending;current.form.querySelectorAll('input,select,textarea,button').forEach(n=>n.disabled=disabled);current.following.disabled=disabled||!current.info.can_following;current.confirm.disabled=disabled||!current.reviewed;current.close.disabled=disabled;if(current.retry)current.retry.disabled=ctx.isBusy();}
  function reset(){++generation;current=null;pending=null;if(dialog?.open)dialog.close();}

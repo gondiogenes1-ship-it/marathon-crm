@@ -12,7 +12,7 @@ export function createOrtho(ctx){
   if(activePatientPicker===picker&&picker.active())picker.pick(patient);
  }});
  function button(text,fn,cls='s'){const b=el('button',text,cls);b.type='button';b.dataset.variant=cls==='b'?'default':'secondary';b.addEventListener('click',fn);return b;}
- function field(parent,key,label,value='',type='text',required=false){const l=el('label',label),i=el(type==='textarea'?'textarea':'input');i.name=key;i.id='r-'+key;if(type!=='textarea')i.type=type;i.value=value??'';i.required=required;if(['text','textarea'].includes(type))i.maxLength=type==='textarea'?2000:300;l.append(i);parent.append(l);return i;}
+ function field(parent,key,label,value='',type='text',required=false){const l=el('label',label),i=el(type==='textarea'?'textarea':'input');i.name=key;i.id='r-'+key;i.autocomplete='off';if(type!=='textarea')i.type=type;i.value=value??'';i.required=required;if(['text','textarea'].includes(type))i.maxLength=type==='textarea'?2000:300;l.append(i);parent.append(l);return i;}
  function options(i,rows,blank){i.replaceChildren();for(const r of [...(blank!==undefined?[{id:'',label:blank}]:[]),...rows]){const o=el('option',r.label);o.value=r.id;i.append(o);}}
  function select(parent,key,label,rows,value='',blank){const l=el('label',label),i=el('select');i.id='r-'+key;i.name=key;options(i,rows,blank);i.value=value;l.append(i);parent.append(l);return i;}
  const mediums=[{id:'EFECTIVO',label:'Efectivo'},{id:'TRANSFERENCIA',label:'Transferencia'}];

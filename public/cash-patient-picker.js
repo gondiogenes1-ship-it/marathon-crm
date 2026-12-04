@@ -19,7 +19,7 @@ export function createCashPatientPicker(ctx){
  }
  function mount(form,patient=null){
   generation++;host=el('section');host.className='cash-patient-picker';host.setAttribute('aria-label','Paciente del movimiento (opcional)');
-  const title=el('h3','Paciente (opcional)'),label=el('label','Buscar entre pacientes registrados');query=el('input');query.type='search';query.id='cash-patient-query';query.maxLength=100;query.placeholder='Nombre, apellido o DNI';label.htmlFor=query.id;label.append(query);
+  const title=el('h3','Paciente (opcional)'),label=el('label','Buscar entre pacientes registrados');query=el('input');query.type='search';query.id='cash-patient-query';query.autocomplete='off';query.maxLength=100;query.placeholder='Nombre, apellido o DNI';label.htmlFor=query.id;label.append(query);
   hidden=el('input');hidden.type='hidden';hidden.name='dni';hidden.id='o-dni';hidden.value='';
   const actions=el('div');actions.className='form-actions';const find=button('Buscar paciente',()=>ctx.work(search));
   const create=button('Crear paciente',()=>ctx.work(()=>editor.open()));

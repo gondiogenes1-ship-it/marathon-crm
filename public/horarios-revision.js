@@ -46,7 +46,7 @@ export function createHorariosRevision(ctx){
   closeExtras(card);
   const box=el('div',undefined,'hrev-extra');box.style.cssText='flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;border-top:1px dashed var(--border,#d8dee9);padding-top:.5rem;';
   const dl=el('label','Día');const day=el('select');for(const [v,t] of DAY_OPTS){const o=el('option',t);o.value=v;day.append(o);}day.value=String(r.dia);dl.append(day);
-  const tl=el('label','Hora');const time=el('input');time.type='time';time.step='60';time.value=r.hora;tl.append(time);
+  const tl=el('label','Hora');const time=el('input');time.type='time';time.autocomplete='off';time.step='60';time.value=r.hora;tl.append(time);
   const save=action('Guardar',()=>ctx.work(async()=>{
    const res=await rpc('marathon_agenda_horario_reagendar',{p_request_id:crypto.randomUUID(),p_data:{horario_id:r.horario_id,day:Number(day.value),time:time.value}},true);
    ctx.message(res.message);await reload();await ctx.onChanged?.();

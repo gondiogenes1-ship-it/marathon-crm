@@ -8,7 +8,7 @@ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Bue
 const debtLabel=d=>({sesion:'Sesión presente',cuota:'Cuota mensual',bono:'Bono inicial'}[d.tipo]||d.tipo)+' · '+d.fecha+(d.hora?' · '+String(d.hora).slice(0,5):'');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(label,fn,cls='s')=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
-function field(parent,key,label,type='text',value='',required=false){const wrap=el('label',label),n=el(type==='select'?'select':type==='textarea'?'textarea':'input');if(!['select','textarea'].includes(type))n.type=type;n.id='saldo-'+key;n.name=key;n.value=value;n.required=required;wrap.htmlFor=n.id;wrap.append(n);parent.append(wrap);return n;}
+function field(parent,key,label,type='text',value='',required=false){const wrap=el('label',label),n=el(type==='select'?'select':type==='textarea'?'textarea':'input');if(!['select','textarea'].includes(type))n.type=type;n.id='saldo-'+key;n.name=key;n.autocomplete='off';n.value=value;n.required=required;wrap.htmlFor=n.id;wrap.append(n);parent.append(wrap);return n;}
 function choices(n,rows,blank){n.replaceChildren();for(const r of [...(blank!==undefined?[{id:'',label:blank}]:[]),...rows]){const o=el('option',r.label);o.value=r.id;n.append(o);}}
 function card(parent,label,value,cls=''){const a=el('article',undefined,'saldo-metric '+cls);a.append(el('span',label),el('strong',money(value)));parent.append(a);}
 

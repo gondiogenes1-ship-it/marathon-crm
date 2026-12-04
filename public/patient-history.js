@@ -138,8 +138,8 @@ export function createPatientHistory(ctx){
    if(kind==='ortho')addSelect('Tipo',[['','Todos los tipos'],['VENTA','Venta'],['ALQUILER','Alquiler'],['COMPRA','Compra'],['AJUSTE_POSITIVO','Ajuste positivo'],['AJUSTE_NEGATIVO','Ajuste negativo'],['DEVOLUCION','Devolución']],'tipo');
    if(kind==='clinic'||kind==='bonus'||kind==='advance')addSelect('Terapia',[['','Todas las terapias'],...therapies.map(t=>[t.id,t.label])],'therapy');
    if(kind==='cash'){
-    const fromLabel=el('label','Desde'),fromInput=el('input');fromInput.type='date';fromInput.value=filters.from||'';
-    const toLabel=el('label','Hasta'),toInput=el('input');toInput.type='date';toInput.value=filters.to||'';
+    const fromLabel=el('label','Desde'),fromInput=el('input');fromInput.type='date';fromInput.autocomplete='off';fromInput.value=filters.from||'';
+    const toLabel=el('label','Hasta'),toInput=el('input');toInput.type='date';toInput.autocomplete='off';toInput.value=filters.to||'';
     const apply=()=>{if(fromInput.value)filters.from=fromInput.value;else delete filters.from;if(toInput.value)filters.to=toInput.value;else delete filters.to;onChange();};
     fromInput.addEventListener('change',apply);toInput.addEventListener('change',apply);
     fromLabel.append(fromInput);toLabel.append(toInput);filterBox.append(fromLabel,toLabel);
